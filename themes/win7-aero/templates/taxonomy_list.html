@@ -1,0 +1,22 @@
+{% extends "index.html" %}
+
+{% block title %}{{ taxonomy.name | capitalize }} | 博客 | {{ config.title }}{% endblock title %}
+{% block window_title %}{{ taxonomy.name | capitalize }}{% endblock window_title %}
+{% block description %}{{ config.description }}{% endblock description %}
+
+{% block breadcrumb %}
+<a href="{{ get_url(path='blog/') }}">博客</a> &#9656; <span>{{ taxonomy.name | capitalize }}</span>
+{% endblock breadcrumb %}
+
+{% block content %}
+<div class="article-header">
+    <h1>{{ taxonomy.name | capitalize }}</h1>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px;">
+    {% for term in terms %}
+    <a class="tag-pill" href="{{ term.permalink }}">
+        #{{ term.name }} ({{ term.pages | length }})
+    </a>
+    {% endfor %}
+</div>
+{% endblock content %}

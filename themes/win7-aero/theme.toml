@@ -1,0 +1,4 @@
+name = "Win7 Aero"
+description = "Windows 7 Aero Glass inspired theme for Zola"
+license = "MIT"
+min_version = "0.23.0"

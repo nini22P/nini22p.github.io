@@ -1,0 +1,26 @@
+{% extends "index.html" %}
+
+{% block title %}#{{ term.name }} | 博客 | {{ config.title }}{% endblock title %}
+{% block window_title %}#{{ term.name }}{% endblock window_title %}
+{% block description %}{{ config.description }}{% endblock description %}
+
+{% block breadcrumb %}
+<a href="{{ get_url(path='blog/') }}">博客</a> &#9656; <a href="{{ get_url(path=taxonomy.name ~ '/') }}">{{ taxonomy.name | capitalize }}</a> &#9656; <span>{{ term.name }}</span>
+{% endblock breadcrumb %}
+
+{% block content %}
+<div class="article-header">
+    <h1>#{{ term.name }}</h1>
+</div>
+<ul class="post-list">
+    {% for page in term.pages %}
+    <li class="post-item">
+        <a class="post-title" href="{{ page.permalink | safe }}">{{ page.title }}</a>
+        {% if page.date %}
+        <span class="post-date">{{ page.date | date(format="%Y-%m-%d") }}</span>
+        {% endif %}
+    </li>
+    {% endfor %}
+</ul>
+<p class="archive-more"><a href="{{ get_url(path=taxonomy.name ~ '/') }}">&larr; 返回全部{{ taxonomy.name }}</a></p>
+{% endblock content %}

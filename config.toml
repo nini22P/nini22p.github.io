@@ -1,0 +1,30 @@
+# The URL the site will be built for
+base_url = "https://nini22p.github.io"
+
+theme = "win7-aero"
+
+title = "22's HOME"
+description = "22's HOME"
+
+compile_sass = true
+build_search_index = false
+generate_feeds = true
+feed_filenames = ["atom.xml"]
+
+taxonomies = [
+    { name = "categories" },
+    { name = "tags" },
+]
+
+[markdown]
+bottom_footnotes = true
+
+[markdown.highlighting]
+theme = "gruvbox-dark-medium"
+
+[extra]
+disqus_shortname = "nini22p"
+links = [
+    { title = "GitHub", href = "https://github.com/nini22P" },
+    { title = "赞助", href = "https://afdian.net/a/nini22P" },
+]

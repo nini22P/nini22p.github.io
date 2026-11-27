@@ -1,0 +1,41 @@
+{% extends "index.html" %}
+
+{% block title %}博客 | {{ config.title }}{% endblock title %}
+{% block window_title %}博客{% endblock window_title %}
+{% block description %}{{ section?.description | default(value=config.description) }}{% endblock description %}
+
+{% block breadcrumb %}
+<span>博客</span> &#9656; <span>全部文章</span>
+{% endblock breadcrumb %}
+
+{% block content %}
+<div class="hero-card">
+    <img class="hero-avatar" src="{{ get_url(path='images/profile.png') }}" alt="{{ config.title }}">
+    <div class="hero-info">
+        <h1>{{ config.title }}</h1>
+        <p>欢迎来到 22's HOME，这里记录了一些折腾笔记与开源项目。</p>
+    </div>
+</div>
+{% if section.pages %}
+    {% set grouped = section.pages | group_by(attribute="year") %}
+    {% set years = [y for y, _ in grouped] | sort | reverse %}
+    {% for year in years %}
+    {% set posts = grouped[year] %}
+    <div class="year-group">
+        <h2 class="section-heading">{{ year }}</h2>
+        <ul class="post-list">
+            {% for post in posts %}
+            <li class="post-item">
+                <a class="post-title" href="{{ post.permalink }}">{{ post.title }}</a>
+                {% if post.date %}
+                <span class="post-date">{{ post.date | date(format="%Y-%m-%d") }}</span>
+                {% endif %}
+            </li>
+            {% endfor %}
+        </ul>
+    </div>
+    {% endfor %}
+{% else %}
+<p>暂无文章。</p>
+{% endif %}
+{% endblock content %}

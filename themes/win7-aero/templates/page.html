@@ -1,0 +1,73 @@
+{% extends "index.html" %}
+
+{% block title %}{{ page.title }}{% if page.relative_path is starting_with(pat="blog/") %} | 博客{% endif %} | {{ config.title }}{% endblock title %}
+{% block window_title %}{{ page.title }}{% endblock window_title %}
+{% block description %}{{ page?.description | default(value=config.description) }}{% endblock description %}
+
+{% block app_chrome %}
+{% if page.relative_path is starting_with(pat="blog/") %}
+{{ super() }}
+{% endif %}
+{% endblock app_chrome %}
+
+{% block app_sidebar %}
+{% if page.relative_path is starting_with(pat="blog/") %}
+{{ super() }}
+{% endif %}
+{% endblock app_sidebar %}
+
+{% block breadcrumb %}
+{% if page.relative_path is starting_with(pat="blog/") %}
+<a href="{{ get_url(path='blog/') }}">博客</a> &#9656; <span>{{ page.title }}</span>
+{% else %}
+<span>{{ page.title }}</span>
+{% endif %}
+{% endblock breadcrumb %}
+
+{% block content %}
+<article>
+    <header class="article-header">
+        <h1>{{ page.title }}</h1>
+        {% if page.date or page.taxonomies %}
+        <div class="article-meta">
+            {% if page.date %}
+            <span>{{ page.date | date(format="%Y-%m-%d") }}</span>
+            {% endif %}
+            {% set sorted_taxonomies = [taxonomy_name for taxonomy_name, _ in page.taxonomies] | sort %}
+            {% for taxonomy_name in sorted_taxonomies %}
+                {% set terms = page.taxonomies[taxonomy_name] %}
+                {% if not terms %}{% continue %}{% endif %}
+                {% for term_name in terms %}
+                    {% set term = get_taxonomy_term(kind=taxonomy_name, term=term_name) %}
+                    <a class="tag-pill" href="{{ term.permalink }}">#{{ term.name }}</a>
+                {% endfor %}
+            {% endfor %}
+        </div>
+        {% endif %}
+    </header>
+
+    <div class="article-body">
+        {{ page.content | safe }}
+    </div>
+
+    {% if config.extra?.disqus_shortname and page.relative_path is starting_with(pat="blog/") %}
+    <div class="disqus-wrap">
+        <div id="disqus_thread"></div>
+        <script>
+            var disqus_config = function () {
+                this.page.url = "{{ page.permalink | safe }}";
+                this.page.identifier = "{{ page.slug }}";
+                this.page.title = {{ page.title | json_encode() | safe }};
+            };
+            (function () {
+                var d = document, s = d.createElement('script');
+                s.src = 'https://{{ config.extra.disqus_shortname }}.disqus.com/embed.js';
+                s.setAttribute('data-timestamp', +new Date());
+                (d.head || d.body).appendChild(s);
+            })();
+        </script>
+        <noscript>Please enable JavaScript to view the <a href="https://disqus.com/?ref_noscript">comments powered by Disqus.</a></noscript>
+    </div>
+    {% endif %}
+</article>
+{% endblock content %}

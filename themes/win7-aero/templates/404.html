@@ -1,0 +1,17 @@
+{% extends "index.html" %}
+
+{% block title %}404 Not Found | {{ config.title }}{% endblock title %}
+{% block window_title %}错误{% endblock window_title %}
+{% block description %}{{ config.description }}{% endblock description %}
+
+{% block breadcrumb %}
+<a href="{{ config.base_url }}">{{ config.title }}</a> &#9656; <span>404</span>
+{% endblock breadcrumb %}
+
+{% block content %}
+<div class="article-header">
+    <h1>找不到页面 (404)</h1>
+</div>
+<p>Windows 无法找到你访问的页面，请检查地址是否正确。</p>
+<p class="archive-more"><a href="{{ config.base_url }}">&larr; 返回主页</a></p>
+{% endblock content %}

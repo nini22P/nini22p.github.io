@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="{% block description %}{{ section?.description | default(value=config.description) }}{% endblock description %}">
+    <title>{% block title %}{{ config.title }}{% endblock title %}</title>
+    <link rel="icon" href="{{ get_url(path='favicon.ico') }}">
+    <link rel="stylesheet" href="{{ get_url(path='style.css', cachebust=true) }}">
+    {% if config.generate_feeds %}
+        {% for feed in config.feed_filenames %}
+            <link rel="alternate" type="application/atom+xml" title="{{ config.title }}" href="{{ get_url(path=feed, trailing_slash=false) | safe }}">
+        {% endfor %}
+    {% endif %}
+</head>
+<body>
+    {% set blog = get_section(path="blog/_index.md") %}
+
+    <div class="win7-desktop" id="win7-desktop">
+        <!-- Desktop Icons: Single-purpose Apps -->
+        <div class="desktop-icons" id="desktop-icons">
+            <div class="desktop-icon" data-icon-id="recycle-bin" data-system="recycle-bin" title="双击打开回收站">
+                <svg viewBox="0 0 48 48" fill="none">
+                    <path d="M13 14h22l-2 26c-.1 1.1-1 2-2.1 2H17.1c-1.1 0-2-.9-2.1-2L13 14z" fill="#E2E8F0" fill-opacity="0.85" stroke="#475569" stroke-width="2"/>
+                    <path d="M10 14h28M19 10h10" stroke="#475569" stroke-width="2.2" stroke-linecap="round"/>
+                    <path d="M19 20v16M24 20v16M29 20v16" stroke="#64748B" stroke-width="1.8" stroke-linecap="round"/>
+                </svg>
+                <span>回收站</span>
+            </div>
+            <div class="desktop-icon" data-icon-id="blog" data-url="{{ get_url(path='blog/') }}" title="双击打开博客">
+                <svg viewBox="0 0 48 48" fill="none">
+                    <path d="M6 12C6 10.3 7.3 9 9 9H19L23 13H39C40.7 13 42 14.3 42 16V36C42 37.7 40.7 39 39 39H9C7.3 39 6 37.7 6 36V12Z" fill="#FBBF24" stroke="#B45309" stroke-width="2"/>
+                    <path d="M6 17H42V36C42 37.7 40.7 39 39 39H9C7.3 39 6 37.7 6 36V17Z" fill="#FDE68A" stroke="#B45309" stroke-width="1.5"/>
+                </svg>
+                <span>博客</span>
+            </div>
+            <div class="desktop-icon" data-icon-id="apps" data-url="{{ get_url(path='apps/') }}" title="双击打开项目">
+                <svg viewBox="0 0 48 48" fill="none">
+                    <rect x="8" y="8" width="32" height="32" rx="4" fill="#34D399" stroke="#047857" stroke-width="2"/>
+                    <path d="M16 18H32M16 24H32M16 30H26" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>
+                </svg>
+                <span>项目</span>
+            </div>
+            <div class="desktop-icon" data-icon-id="ie" data-browser-home="about:home" title="双击打开 Internet Explorer">
+                <svg viewBox="0 0 48 48" fill="none">
+                    <circle cx="24" cy="24" r="16" fill="#2563EB" stroke="#1E40AF" stroke-width="2"/>
+                    <path d="M10 30C14 37 28 40 37 29C42 23 39 13 31 10" stroke="#FBBF24" stroke-width="3" stroke-linecap="round"/>
+                    <path d="M16 24H32C32 19 28.5 16 24 16C19.5 16 16 19.5 16 24C16 28.5 19.5 32 24 32C27.5 32 30.2 30.2 31.3 27.5" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+                </svg>
+                <span>Internet Explorer</span>
+            </div>
+            {% for link in config.extra.links %}
+            <div class="desktop-icon" data-icon-id="ext-{{ loop.index0 }}" data-url="{{ link.href }}" data-external="true" title="双击打开 {{ link.title }}">
+                <svg viewBox="0 0 48 48" fill="none">
+                    <circle cx="24" cy="24" r="16" fill="#38BDF8" stroke="#0369A1" stroke-width="2"/>
+                    <ellipse cx="24" cy="24" rx="7" ry="16" stroke="#E0F2FE" stroke-width="1.8"/>
+                    <path d="M9 20H39M9 28H39" stroke="#E0F2FE" stroke-width="1.8"/>
+                </svg>
+                <span>{{ link.title }}</span>
+            </div>
+            {% endfor %}
+        </div>
+
+        <div class="selection-marquee" id="selection-marquee"></div>
+
+        {% if current_path != "/" %}
+        <div class="aero-window active">
+            <div class="aero-titlebar">
+                <div class="aero-titlebar-left">
+                    <img class="aero-app-icon" src="{{ get_url(path='images/profile.png') }}" alt="">
+                    <span class="aero-title-text">{% block window_title %}博客{% endblock window_title %}</span>
+                </div>
+                <div class="aero-captions">
+                    <button type="button" class="caption-btn caption-min" title="最小化">&#8722;</button>
+                    <button type="button" class="caption-btn caption-max" title="最大化">&#9633;</button>
+                    <button type="button" class="caption-btn caption-close" title="关闭">&#10005;</button>
+                </div>
+            </div>
+
+            <div class="aero-client">
+                {% block app_chrome %}
+                <div class="explorer-topbar">
+                    <div class="nav-arrows">
+                        <button type="button" class="nav-circle-btn nav-back" title="后退" disabled>&larr;</button>
+                        <button type="button" class="nav-circle-btn nav-forward" title="前进" disabled>&rarr;</button>
+                    </div>
+                    <div class="address-bar">
+                        <div class="aero-breadcrumb">
+                            {% block breadcrumb %}
+                            <span>博客 &#9656; 首页</span>
+                            {% endblock breadcrumb %}
+                        </div>
+                        <button type="button" class="address-refresh" title="刷新">&#8635;</button>
+                    </div>
+                    <input type="search" class="explorer-search" placeholder="搜索文章 (回车)..." aria-label="搜索文章">
+                </div>
+
+                <div class="explorer-cmdbar">
+                    <a href="{{ get_url(path='blog/') }}">博客首页</a>
+                    <a href="{{ get_url(path='tags/') }}">标签</a>
+                </div>
+                {% endblock app_chrome %}
+
+                <div class="explorer-body">
+                    {% block app_sidebar %}
+                    <aside class="explorer-sidebar">
+                        <div class="sidebar-group">
+                            <div class="sidebar-heading">博客导航</div>
+                            <a class="sidebar-link" href="{{ get_url(path='blog/') }}">全部文章 ({{ blog.pages | length }})</a>
+                            <a class="sidebar-link" href="{{ get_url(path='tags/') }}">标签云</a>
+                        </div>
+                        <div class="sidebar-group">
+                            <div class="sidebar-heading">近期文章</div>
+                            {% for post in blog.pages[:6] %}
+                            <a class="sidebar-link" href="{{ post.permalink }}" title="{{ post.title }}">{{ post.title }}</a>
+                            {% endfor %}
+                        </div>
+                    </aside>
+                    {% endblock app_sidebar %}
+
+                    <main class="aero-main">
+                        {% block content %}{% endblock content %}
+                    </main>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Start Menu: Windows 7 System Apps & Places -->
+    <div class="start-menu" id="start-menu">
+        <div class="start-left">
+            <div class="start-programs" id="start-programs">
+                <a class="start-prog-item" draggable="true" data-icon-id="ie" href="about:blank" data-browser-home="about:home">
+                    <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" fill="#2563EB"/><path d="M5 15c2 3.5 9 5 13.5-.5" stroke="#FBBF24" stroke-width="2" stroke-linecap="round"/><path d="M8 12h8c0-2.5-1.8-4-4-4s-4 1.8-4 4 1.8 4 4 4c1.8 0 3.1-.9 3.7-2.2" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg>
+                    <span>Internet Explorer</span>
+                </a>
+                <a class="start-prog-item" draggable="true" data-icon-id="notepad" href="about:blank" data-app="notepad">
+                    <svg viewBox="0 0 24 24" fill="none"><rect x="4" y="3" width="16" height="18" rx="2" fill="#BAE6FD" stroke="#0284C7" stroke-width="1.5"/><path d="M8 8h8M8 12h8M8 16h5" stroke="#0369A1" stroke-width="1.5" stroke-linecap="round"/></svg>
+                    <span>记事本</span>
+                </a>
+                <a class="start-prog-item" draggable="true" data-icon-id="calc" href="about:blank" data-app="calc">
+                    <svg viewBox="0 0 24 24" fill="none"><rect x="4" y="2" width="16" height="20" rx="2" fill="#E2E8F0" stroke="#475569" stroke-width="1.5"/><rect x="6.5" y="4.5" width="11" height="4" rx="0.5" fill="#99F6E4" stroke="#0F766E" stroke-width="1"/><path d="M7.5 11.5h2M11 11.5h2M14.5 11.5h2M7.5 14.5h2M11 14.5h2M14.5 14.5h2M7.5 17.5h2M11 17.5h2M14.5 17.5h2" stroke="#334155" stroke-width="1.8" stroke-linecap="round"/></svg>
+                    <span>计算器</span>
+                </a>
+                <a class="start-prog-item" draggable="true" data-icon-id="paint" href="about:blank" data-app="paint">
+                    <svg viewBox="0 0 24 24" fill="none"><path d="M12 3a9 9 0 0 0 0 18c1.5 0 2.5-1 2.5-2.2 0-.6-.2-1.1-.6-1.5-.3-.4-.5-.9-.5-1.4 0-1.1.9-1.9 2-1.9h2.2A4.4 4.4 0 0 0 21 9.6C21 5.9 17 3 12 3z" fill="#FDE68A" stroke="#B45309" stroke-width="1.5"/><circle cx="8" cy="10" r="1.4" fill="#EF4444"/><circle cx="11.5" cy="7.5" r="1.4" fill="#3B82F6"/><circle cx="15.5" cy="9" r="1.4" fill="#10B981"/></svg>
+                    <span>画图</span>
+                </a>
+                <a class="start-prog-item" draggable="true" data-icon-id="cmd" href="about:blank" data-app="cmd">
+                    <svg viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="18" height="16" rx="2" fill="#1E293B" stroke="#64748B" stroke-width="1.5"/><path d="M7 9l3 3-3 3M12 15h5" stroke="#E2E8F0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    <span>命令提示符</span>
+                </a>
+                <div class="start-divider"></div>
+                <a class="start-prog-item" draggable="true" data-icon-id="blog" href="{{ get_url(path='blog/') }}">
+                    <svg viewBox="0 0 24 24" fill="none"><path d="M3 6c0-1 .8-1.8 1.8-1.8h4.5l2 2h7.9c1 0 1.8.8 1.8 1.8v10c0 1-.8 1.8-1.8 1.8H4.8C3.8 19.8 3 19 3 18V6z" fill="#FBBF24" stroke="#B45309" stroke-width="1.4"/></svg>
+                    <span>博客</span>
+                </a>
+                <a class="start-prog-item" draggable="true" data-icon-id="apps" href="{{ get_url(path='apps/') }}">
+                    <svg viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="16" height="16" rx="2" fill="#34D399" stroke="#047857" stroke-width="1.4"/><path d="M8 9h8M8 12h8M8 15h5" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg>
+                    <span>项目</span>
+                </a>
+            </div>
+            <div class="start-search-wrap">
+                <input type="search" class="start-search" id="start-search" placeholder="搜索程序...">
+            </div>
+        </div>
+        <div class="start-right">
+            <div>
+                <div class="start-user">
+                    <img class="start-avatar" src="{{ get_url(path='images/profile.png') }}" alt="{{ config.title }}">
+                    <div class="start-username">{{ config.title }}</div>
+                </div>
+                <div class="start-places">
+                    <a href="{{ get_url(path='blog/') }}">文档 (所有文章)</a>
+                    <a href="about:blank" data-app="control">控制面板</a>
+                    {% for link in config.extra.links %}
+                    <a href="{{ link.href }}" target="_blank" rel="noopener noreferrer">{{ link.title }}</a>
+                    {% endfor %}
+                </div>
+            </div>
+            <button type="button" class="start-power-btn" id="start-power-btn">显示桌面</button>
+        </div>
+    </div>
+
+    <!-- Desktop Context Menu -->
+    <div class="win7-context-menu" id="win7-context-menu">
+        <button type="button" data-action="refresh">刷新 (E)</button>
+        <div class="ctx-sep"></div>
+        <button type="button" data-action="open-home">打开博客</button>
+        <button type="button" data-action="open-apps">打开项目</button>
+        <div class="ctx-sep"></div>
+        <button type="button" data-action="show-desktop">显示桌面</button>
+    </div>
+
+    <!-- Tray Calendar Popup -->
+    <div class="tray-calendar" id="tray-calendar"></div>
+
+    <!-- Taskbar -->
+    <footer class="win7-taskbar">
+        <div class="taskbar-left">
+            <button type="button" class="start-orb" id="start-orb" title="开始">
+                <span class="orb-flag">
+                    <span class="q1"></span><span class="q2"></span>
+                    <span class="q3"></span><span class="q4"></span>
+                </span>
+            </button>
+            <div class="taskbar-windows" id="taskbar-windows"></div>
+        </div>
+        <div class="taskbar-tray">
+            <div class="tray-icons" aria-hidden="true">
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M2 12h2v2H2v-2zm4-3h2v5H6V9zm4-3h2v8h-2V6zm4-4h2v12h-2V2z"/></svg>
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M8 2L4 5H1v6h3l4 3V2zm3.5 2.5l-.7.7A4.5 4.5 0 0 1 12 8a4.5 4.5 0 0 1-1.2 2.8l.7.7A5.5 5.5 0 0 0 13 8a5.5 5.5 0 0 0-1.5-3.5z"/></svg>
+            </div>
+            <div class="tray-clock" id="win7-clock" title="点击查看日历">
+                <div id="clock-time">--:--</div>
+                <div id="clock-date">----/--/--</div>
+            </div>
+            <button type="button" class="show-desktop" id="show-desktop" title="显示桌面"></button>
+        </div>
+    </footer>
+
+    <script id="zola-posts-data" type="application/json">
+        [{% for post in blog.pages %}{"title":{{ post.title | json_encode() | safe }},"url":{{ post.permalink | json_encode() | safe }},"date":"{% if post.date %}{{ post.date | date(format='%Y-%m-%d') }}{% endif %}","tags":{{ post.taxonomies?.tags | default(value=[]) | json_encode() | safe }}}{% if not loop.last %},{% endif %}{% endfor %}]
+    </script>
+    <script src="{{ get_url(path='win7.js', cachebust=true) }}"></script>
+</body>
+</html>
